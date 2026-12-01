@@ -212,8 +212,10 @@ jobs:
         run: |
           set -euo pipefail
           VER=0.11.0
-          curl -fsSL "https://github.com/koalaman/shellcheck/releases/download/v${VER}/shellcheck-v${VER}.linux.x86_64.tar.gz" \
-            | sudo tar -xz --strip-components=1 -C /usr/local/bin "shellcheck-v${VER}/shellcheck"
+          # To a file, so a retry never feeds tar half a download.
+          curl -fsSL --retry 5 --retry-all-errors -o "${RUNNER_TEMP:-/tmp}/shellcheck.tar.gz" \
+            "https://github.com/koalaman/shellcheck/releases/download/v${VER}/shellcheck-v${VER}.linux.x86_64.tar.gz"
+          sudo tar -xzf "${RUNNER_TEMP:-/tmp}/shellcheck.tar.gz" --strip-components=1 -C /usr/local/bin "shellcheck-v${VER}/shellcheck"
           shellcheck --version
           # Discover what the action discovered: files with a shell shebang as
           # well as *.sh/*.bash by name. Consumers keep extensionless scripts in
@@ -244,8 +246,10 @@ jobs:
         run: |
           set -euo pipefail
           VER=8.30.1
-          curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v${VER}/gitleaks_${VER}_linux_x64.tar.gz" \
-            | sudo tar -xz -C /usr/local/bin gitleaks
+          # To a file, so a retry never feeds tar half a download.
+          curl -fsSL --retry 5 --retry-all-errors -o "${RUNNER_TEMP:-/tmp}/gitleaks.tar.gz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${VER}/gitleaks_${VER}_linux_x64.tar.gz"
+          sudo tar -xzf "${RUNNER_TEMP:-/tmp}/gitleaks.tar.gz" -C /usr/local/bin gitleaks
           gitleaks version
       - name: gitleaks (scan full history; new secrets fail, .gitleaksignore suppresses backlog)
         run: gitleaks git -v --redact .
@@ -424,8 +428,10 @@ jobs:
         run: |
           set -euo pipefail
           VER=1.7.12
-          curl -fsSL "https://github.com/rhysd/actionlint/releases/download/v${VER}/actionlint_${VER}_linux_amd64.tar.gz" \
-            | sudo tar -xz -C /usr/local/bin actionlint
+          # To a file, so a retry never feeds tar half a download.
+          curl -fsSL --retry 5 --retry-all-errors -o "${RUNNER_TEMP:-/tmp}/actionlint.tar.gz" \
+            "https://github.com/rhysd/actionlint/releases/download/v${VER}/actionlint_${VER}_linux_amd64.tar.gz"
+          sudo tar -xzf "${RUNNER_TEMP:-/tmp}/actionlint.tar.gz" -C /usr/local/bin actionlint
           actionlint
 
   zizmor:
@@ -465,8 +471,10 @@ jobs:
         run: |
           set -euo pipefail
           VER=1.28.0
-          curl -fsSL "https://github.com/zizmorcore/zizmor/releases/download/v${VER}/zizmor-x86_64-unknown-linux-gnu.tar.gz" \
-            | sudo tar -xz -C /usr/local/bin zizmor
+          # To a file, so a retry never feeds tar half a download.
+          curl -fsSL --retry 5 --retry-all-errors -o "${RUNNER_TEMP:-/tmp}/zizmor.tar.gz" \
+            "https://github.com/zizmorcore/zizmor/releases/download/v${VER}/zizmor-x86_64-unknown-linux-gnu.tar.gz"
+          sudo tar -xzf "${RUNNER_TEMP:-/tmp}/zizmor.tar.gz" -C /usr/local/bin zizmor
           zizmor --version
           # Stage the script out of the workspace and drop the checkout before
           # scanning. zizmor is pointed at "." and actions/checkout can only write
